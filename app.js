@@ -47,13 +47,15 @@
   let directPollTimer = null;
   let roomPollTimer = null;
 
+  let googleInitialized = false;
+
   function getToken() {
-    return sessionStorage.getItem(KEY_TOKEN) || "";
+    return localStorage.getItem(KEY_TOKEN) || "";
   }
 
   function logout(reason) {
-    sessionStorage.removeItem(KEY_TOKEN);
-    sessionStorage.removeItem(KEY_EMAIL);
+    localStorage.removeItem(KEY_TOKEN);
+    localStorage.removeItem(KEY_EMAIL);
     clearInterval(directPollTimer);
     clearInterval(roomPollTimer);
     el.dashboard.classList.add("hidden");
@@ -64,6 +66,7 @@
     } else {
       el.loginError.classList.add("hidden");
     }
+    initGoogleSignIn();
   }
 
   async function apiFetch(path, options) {
@@ -287,8 +290,8 @@
   }
 
   function startSession(token, email) {
-    sessionStorage.setItem(KEY_TOKEN, token);
-    sessionStorage.setItem(KEY_EMAIL, email || "");
+    localStorage.setItem(KEY_TOKEN, token);
+    localStorage.setItem(KEY_EMAIL, email || "");
     el.userEmailLabel.textContent = email || "";
     el.loginGate.classList.add("hidden");
     el.dashboard.classList.remove("hidden");
@@ -331,6 +334,8 @@
       setTimeout(initGoogleSignIn, 300);
       return;
     }
+    if (googleInitialized) return;
+    googleInitialized = true;
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleGoogleCredential
@@ -440,7 +445,7 @@
   // 초기화
   const existingToken = getToken();
   if (existingToken) {
-    startSession(existingToken, sessionStorage.getItem(KEY_EMAIL) || "");
+    startSession(existingToken, localStorage.getItem(KEY_EMAIL) || "");
   } else {
     initGoogleSignIn();
   }
